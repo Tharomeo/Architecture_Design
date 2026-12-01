@@ -2,22 +2,24 @@
 
 Site conceitual de um estúdio de arquitetura fictício, feito para portfólio.
 
-A página conta a visita a uma casa guiada pelo scroll:
+A página é o anúncio de venda de uma casa, contado como uma visita guiada pelo scroll:
 
-1. **Fachada** da Casa Ipê, ilustrada em SVG.
-2. **Zoom** pela janela da sala: o `viewBox` do SVG é interpolado em escala logarítmica, então a imagem nunca perde nitidez.
-3. **Tour pelos cômodos** (sala, cozinha, suíte, área gourmet) em uma faixa horizontal fixa na tela, com parallax em camadas e pausa em cada ambiente.
+1. **Fachada** da Casa Ipê em tela cheia, com aproximação lenta.
+2. **Entrada** na casa com uma luz quente, como quem atravessa o vidro.
+3. **Tour pelos ambientes** (sala, cozinha, suíte, piscina) com cruzamentos longos e aproximação contínua em cada foto.
 4. **Planta baixa** que se desenha linha por linha (`stroke-dashoffset` + `pathLength="1"`).
-5. Estúdio, processo, projetos e contato.
+5. Ficha técnica, preço e agendamento de visita.
+
+Rolagem suave com [Lenis](https://github.com/darkroomengineering/lenis). Fotos do [Unsplash](https://unsplash.com), com créditos no rodapé.
 
 ## Stack
 
-HTML, CSS e JavaScript puro. Sem dependências e sem build.
+HTML, CSS e JavaScript puro, sem build. Única dependência: Lenis via CDN (opcional; sem ele a rolagem é nativa).
 
 ```
-index.html      estrutura e todas as ilustrações SVG
+index.html      estrutura e planta em SVG
 css/style.css   estilos
-js/main.js      animações guiadas pelo scroll, planta, projetos e formulário
+js/main.js      tour guiado pelo scroll, planta, ficha e formulário
 assets/logo.svg logotipo
 ```
 

@@ -3,302 +3,79 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>vão arquitetura</title>
-<meta name="description" content="vão arquitetura: residências de alto padrão no interior de São Paulo. Estúdio fictício, criado para portfólio.">
+<title>Casa Ipê · vão arquitetura</title>
+<meta name="description" content="Casa Ipê à venda em Itu, SP. 420 m², 4 suítes, terreno de 1.800 m². Projeto vão arquitetura. Site conceitual de portfólio.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath fill='%231B1D1A' d='M4 44V4h40v40H30V22H18v22z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://images.unsplash.com">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="https://images.unsplash.com/photo-1721222204126-e7042f2893b1?auto=format&fit=crop&w=2400&q=80">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 
-<!-- ============ NAV ============ -->
-<header class="nav">
+<header class="nav" id="nav">
   <a class="brand" href="#topo" aria-label="vão arquitetura, início">
     <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M4 44V4h40v40H30V22H18v22z"/><path class="door" d="M18 22h12v4H18z"/></svg>
     <span><b>vão</b> arquitetura</span>
   </a>
   <nav class="links">
-    <a href="#tour">Casa Ipê</a>
+    <a href="#tour">A casa</a>
+    <a href="#ficha">Ficha</a>
     <a href="#planta">Planta</a>
-    <a href="#estudio">Estúdio</a>
-    <a class="cta" href="#contato">Contato</a>
+    <a class="cta" href="#visita">Agendar visita</a>
   </nav>
   <div class="bar" aria-hidden="true"><i id="bar"></i></div>
 </header>
 
 <main id="topo">
 
-<!-- ============ TOUR: fachada → zoom → cômodos ============ -->
-<section id="tour" class="tour" aria-label="Tour pela Casa Ipê">
+<!-- ============ TOUR ============ -->
+<section id="tour" class="tour" aria-label="Tour fotográfico pela Casa Ipê">
   <div class="stage">
 
-    <!-- Fachada -->
-    <svg id="ext" class="scene ext" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      <defs>
-        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="#BFD3DA"/><stop offset=".62" stop-color="#EFE6D6"/><stop offset="1" stop-color="#F4E9D4"/>
-        </linearGradient>
-        <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stop-color="#36474C"/><stop offset="1" stop-color="#6F858A"/>
-        </linearGradient>
-        <radialGradient id="warm" cx=".5" cy=".55" r=".7">
-          <stop offset="0" stop-color="#FBE6BE"/><stop offset=".7" stop-color="#F0CB8C"/><stop offset="1" stop-color="#D9A865"/>
-        </radialGradient>
-        <linearGradient id="pool" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="#7CC6C1"/><stop offset="1" stop-color="#2E8C8A"/>
-        </linearGradient>
-        <pattern id="slatV" width="14" height="10" patternUnits="userSpaceOnUse">
-          <rect width="14" height="10" fill="#94643F"/><rect width="3" height="10" fill="#6E4A2E"/>
-        </pattern>
-        <pattern id="stone" width="60" height="22" patternUnits="userSpaceOnUse">
-          <rect width="60" height="22" fill="#E3DACA"/><path d="M0 21.5h60M30 0v11M0 11h60M10 11v11" stroke="#CFC4B0" stroke-width="1"/>
-        </pattern>
-        <g id="tree">
-          <rect x="-5" y="-40" width="10" height="120" fill="#5B4A3A"/>
-          <circle cy="-90" r="70" fill="#55603F"/><circle cx="-40" cy="-60" r="50" fill="#626E4A"/>
-          <circle cx="45" cy="-55" r="48" fill="#4B5538"/><circle cx="10" cy="-150" r="48" fill="#6A7650"/>
-        </g>
-      </defs>
-      <rect x="-400" y="-1400" width="2400" height="1600" fill="#BFD3DA"/>
-      <rect x="-400" width="2400" height="900" fill="url(#sky)"/>
-      <circle cx="1290" cy="210" r="70" fill="#FFF6E4" opacity=".9"/>
-      <path d="M0 600 C200 540 380 560 560 585 S900 540 1100 570 1450 540 1600 575 V700 H0z" fill="#B7C1AE"/>
-      <path d="M0 640 C260 600 520 630 800 620 S1300 600 1600 630 V720 H0z" fill="#9CA88E"/>
-      <rect x="-400" y="660" width="2400" height="1600" fill="#7E8A62"/>
-      <use href="#tree" x="170" y="660"/><use href="#tree" x="1470" y="672"/>
-      <!-- casa -->
-      <rect x="300" y="700" width="1050" height="18" fill="#D8CFBF"/>
-      <rect x="380" y="512" width="140" height="190" fill="url(#stone)"/>
-      <rect x="520" y="512" width="540" height="190" fill="url(#glass)"/>
-      <!-- interior da sala visto de fora -->
-      <g id="livingWin">
-        <rect x="528" y="520" width="524" height="180" fill="url(#warm)"/>
-        <rect x="610" y="640" width="320" height="38" rx="6" fill="#8C8577"/>
-        <rect x="610" y="618" width="320" height="28" rx="6" fill="#A39C8E"/>
-        <path d="M985 700 C985 620 1000 580 960 575" stroke="#2C2A27" stroke-width="3" fill="none"/>
-        <path d="M940 575 a20 14 0 0 1 40 0z" fill="#2C2A27"/>
-        <rect x="700" y="560" width="130" height="50" fill="#55603F"/>
-        <circle cx="765" cy="585" r="14" fill="#D9C9A8"/>
-        <rect x="528" y="684" width="524" height="16" fill="#C9AE86"/>
-      </g>
-      <g stroke="#242624" stroke-width="5">
-        <path d="M655 512v190M790 512v190M925 512v190"/>
-      </g>
-      <rect x="1060" y="512" width="190" height="190" fill="url(#slatV)"/>
-      <rect x="1120" y="560" width="70" height="142" fill="#2B2C2A"/>
-      <!-- volume superior em balanço -->
-      <rect x="300" y="520" width="760" height="14" fill="#000" opacity=".18"/>
-      <rect x="300" y="362" width="760" height="158" fill="#F6F4EF"/>
-      <rect x="360" y="412" width="620" height="58" fill="url(#glass)"/>
-      <path d="M515 412v58M670 412v58M825 412v58" stroke="#242624" stroke-width="4"/>
-      <rect x="280" y="350" width="800" height="12" fill="#D6D1C6"/>
-      <rect x="1060" y="470" width="250" height="42" fill="#C8DCDD" opacity=".55"/>
-      <rect x="1060" y="468" width="250" height="4" fill="#9BA9A6"/>
-      <rect x="1040" y="502" width="290" height="10" fill="#D6D1C6"/>
-      <!-- piscina -->
-      <path d="M560 730 H1420 L1470 820 H520z" fill="url(#pool)"/>
-      <path d="M620 760h260M960 772h300M700 796h420" stroke="#E6F7F5" stroke-width="3" opacity=".6" stroke-linecap="round"/>
-      <path d="M520 820 H1470 L1474 830 H516z" fill="#D8CFBF"/>
-    </svg>
+    <figure class="shot ext" id="ext">
+      <img src="https://images.unsplash.com/photo-1721222204126-e7042f2893b1?auto=format&fit=crop&w=2400&q=80"
+           srcset="https://images.unsplash.com/photo-1721222204126-e7042f2893b1?auto=format&fit=crop&w=1200&q=80 1200w,
+                   https://images.unsplash.com/photo-1721222204126-e7042f2893b1?auto=format&fit=crop&w=2400&q=80 2400w,
+                   https://images.unsplash.com/photo-1721222204126-e7042f2893b1?auto=format&fit=crop&w=3200&q=80 3200w"
+           sizes="100vw" alt="Fachada da casa com piscina e jardim" fetchpriority="high">
+    </figure>
+    <div class="veil" id="veil" aria-hidden="true"></div>
 
-    <!-- Cômodos (faixa horizontal) -->
-    <div id="rooms" class="rooms">
-      <div class="track" id="track">
+    <div class="rooms" id="rooms"></div>
 
-        <!-- 1. Sala -->
-        <article class="room" data-name="Sala de estar">
-          <svg class="scene" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-            <defs>
-              <linearGradient id="garden" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#CFE0E2"/><stop offset=".55" stop-color="#E9EEDF"/><stop offset=".56" stop-color="#7E8A62"/><stop offset="1" stop-color="#66714E"/></linearGradient>
-              <pattern id="floorW" width="120" height="40" patternUnits="userSpaceOnUse"><rect width="120" height="40" fill="#CDB594"/><path d="M0 39.5h120M60 0v40" stroke="#B89D78"/></pattern>
-            </defs>
-            <g class="l" data-d=".15">
-              <rect x="-200" width="2000" height="900" fill="#EDE7DC"/>
-              <rect x="-200" width="2000" height="70" fill="#E1D8C7"/>
-              <rect x="760" y="120" width="760" height="500" fill="url(#garden)"/>
-              <circle cx="980" cy="390" r="80" fill="#55603F"/><circle cx="1060" cy="420" r="60" fill="#4B5538"/>
-              <circle cx="1380" cy="400" r="90" fill="#626E4A"/>
-              <path d="M950 120v500M1140 120v500M1330 120v500" stroke="#2A2C2A" stroke-width="10"/>
-              <rect x="760" y="120" width="760" height="500" fill="none" stroke="#2A2C2A" stroke-width="12"/>
-              <rect x="170" y="210" width="260" height="210" fill="#55603F"/>
-              <circle cx="300" cy="315" r="56" fill="#D9C9A8"/><rect x="300" y="259" width="70" height="112" fill="#2E8C8A" opacity=".85"/>
-              <rect x="-200" y="620" width="2000" height="280" fill="url(#floorW)"/>
-              <path d="M760 620 L1520 620 L1700 900 L900 900z" fill="#FFF3D6" opacity=".35"/>
-            </g>
-            <g class="l" data-d=".5">
-              <path d="M260 700 L1120 700 L1220 820 L160 820z" fill="#DDD5C6"/>
-              <rect x="300" y="520" width="720" height="90" rx="16" fill="#A39C8E"/>
-              <rect x="290" y="590" width="740" height="90" rx="16" fill="#8C8577"/>
-              <rect x="330" y="560" width="200" height="50" rx="12" fill="#B6AFA1"/><rect x="560" y="560" width="200" height="50" rx="12" fill="#B6AFA1"/><rect x="790" y="560" width="200" height="50" rx="12" fill="#B6AFA1"/>
-              <rect x="300" y="680" width="12" height="26" fill="#2C2A27"/><rect x="1008" y="680" width="12" height="26" fill="#2C2A27"/>
-              <ellipse cx="680" cy="760" rx="190" ry="30" fill="#2F2C28"/>
-              <rect x="670" y="760" width="20" height="40" fill="#2F2C28"/>
-              <rect x="600" y="726" width="70" height="12" fill="#EFE9DD"/><circle cx="740" cy="740" r="12" fill="#2E8C8A"/>
-            </g>
-            <g class="l" data-d="1">
-              <path d="M1250 900 C1250 600 1300 330 1080 330" stroke="#1F1E1C" stroke-width="10" fill="none"/>
-              <path d="M1020 330 a60 44 0 0 1 120 0z" fill="#1F1E1C"/><ellipse cx="1080" cy="336" rx="50" ry="8" fill="#FFE7B5"/>
-              <path d="M1080 340 L960 640 H1200z" fill="#FFF0CC" opacity=".18"/>
-              <rect x="70" y="720" width="130" height="180" rx="6" fill="#E6DFD3"/>
-              <path d="M135 720 C60 600 20 560 30 470 C90 540 120 620 135 720z M135 720 C150 580 190 520 250 480 C240 580 190 660 135 720z M135 720 C120 600 130 500 150 420 C175 520 160 640 135 720z" fill="#55603F"/>
-            </g>
-          </svg>
-          <div class="cap">
-            <span class="num">72 m²</span>
-            <h3>Sala de estar</h3>
-            <p>Pé-direito de 3,40 m e um pano de vidro de 9 metros que desliza por inteiro. Quando abre, a sala vira varanda.</p>
-            <ul><li>Piso de cumaru</li><li>Esquadria em alumínio grafite</li><li>Painel em travertino</li></ul>
-          </div>
-        </article>
+    <div class="shade" aria-hidden="true"></div>
 
-        <!-- 2. Cozinha -->
-        <article class="room" data-name="Cozinha">
-          <svg class="scene" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-            <defs>
-              <pattern id="slatK" width="90" height="10" patternUnits="userSpaceOnUse"><rect width="90" height="10" fill="#9A6A43"/><rect x="88" width="2" height="10" fill="#7A5232"/></pattern>
-              <linearGradient id="marble" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#EEEAE3"/><stop offset="1" stop-color="#DAD3C7"/></linearGradient>
-            </defs>
-            <g class="l" data-d=".15">
-              <rect x="-200" width="2000" height="900" fill="#F0ECE5"/>
-              <rect x="160" y="90" width="1280" height="540" fill="url(#slatK)"/>
-              <rect x="470" y="350" width="660" height="200" fill="url(#marble)"/>
-              <path d="M490 380 C600 420 700 360 820 430 S1000 470 1110 400 M520 500 C640 470 760 530 900 490" stroke="#BDB3A2" stroke-width="2" fill="none"/>
-              <rect x="470" y="540" width="660" height="90" fill="#2F3230"/>
-              <path d="M720 350 L760 230 H840 L880 350z" fill="#2F3230"/>
-              <rect x="520" y="300" width="160" height="8" fill="#5A4430"/><rect x="920" y="300" width="160" height="8" fill="#5A4430"/>
-              <rect x="540" y="262" width="34" height="38" rx="4" fill="#E9E3D6"/><rect x="590" y="272" width="24" height="28" rx="12" fill="#55603F"/>
-              <rect x="960" y="256" width="20" height="44" fill="#2E8C8A"/><rect x="990" y="268" width="50" height="32" rx="4" fill="#E9E3D6"/>
-              <rect x="-200" y="630" width="2000" height="270" fill="#D7D0C4"/>
-              <path d="M-200 700h2000M-200 790h2000" stroke="#C7BFB1" stroke-width="2"/>
-            </g>
-            <g class="l" data-d=".55">
-              <rect x="340" y="560" width="920" height="30" fill="#F4F2ED"/>
-              <rect x="360" y="590" width="880" height="170" fill="#2F3230"/>
-              <rect x="420" y="610" width="760" height="2" fill="#454846"/>
-              <rect x="1000" y="540" width="50" height="22" rx="4" fill="#C9B79B"/><circle cx="460" cy="548" r="14" fill="#E2B04A"/><circle cx="486" cy="552" r="10" fill="#9FB05E"/>
-            </g>
-            <g class="l" data-d="1">
-              <g fill="#1F1E1C">
-                <rect x="470" y="700" width="90" height="16" rx="8"/><rect x="510" y="716" width="8" height="160"/><rect x="478" y="840" width="74" height="6"/>
-                <rect x="760" y="700" width="90" height="16" rx="8"/><rect x="800" y="716" width="8" height="160"/><rect x="768" y="840" width="74" height="6"/>
-                <rect x="1050" y="700" width="90" height="16" rx="8"/><rect x="1090" y="716" width="8" height="160"/><rect x="1058" y="840" width="74" height="6"/>
-              </g>
-              <g>
-                <path d="M600 0v300M800 0v300M1000 0v300" stroke="#1F1E1C" stroke-width="3"/>
-                <path d="M560 300 h80 l-14 60 h-52z M760 300 h80 l-14 60 h-52z M960 300 h80 l-14 60 h-52z" fill="#B08D57"/>
-                <ellipse cx="600" cy="362" rx="26" ry="6" fill="#FFE7B5"/><ellipse cx="800" cy="362" rx="26" ry="6" fill="#FFE7B5"/><ellipse cx="1000" cy="362" rx="26" ry="6" fill="#FFE7B5"/>
-              </g>
-            </g>
-          </svg>
-          <div class="cap">
-            <span class="num">34 m²</span>
-            <h3>Cozinha</h3>
-            <p>Uma ilha de 4,80 m organiza tudo: preparo de um lado, conversa do outro. A marcenaria em freijó esconde despensa e eletros.</p>
-            <ul><li>Bancada em quartzito</li><li>Marcenaria em freijó</li><li>Pendentes em latão</li></ul>
-          </div>
-        </article>
+    <div class="hero" id="hero">
+      <p class="tag">À venda · Itu, SP</p>
+      <h1>Casa Ipê</h1>
+      <p class="specs"><span>420 m²</span><span>4 suítes</span><span>Terreno 1.800 m²</span></p>
+      <p class="price">R$ 8.900.000</p>
+      <div class="scroll-hint" aria-hidden="true"><span></span>Role para entrar</div>
+    </div>
 
-        <!-- 3. Suíte -->
-        <article class="room" data-name="Suíte master">
-          <svg class="scene" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-            <defs>
-              <pattern id="slatB" width="36" height="10" patternUnits="userSpaceOnUse"><rect width="36" height="10" fill="#A97A52"/><rect x="30" width="6" height="10" fill="#7E5636"/></pattern>
-              <linearGradient id="dusk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C8D6DA"/><stop offset=".6" stop-color="#F1DFC4"/><stop offset=".61" stop-color="#8F9A78"/><stop offset="1" stop-color="#76815E"/></linearGradient>
-            </defs>
-            <g class="l" data-d=".15">
-              <rect x="-200" width="2000" height="900" fill="#E9E3DA"/>
-              <rect x="340" y="110" width="900" height="530" fill="url(#slatB)"/>
-              <rect x="1330" y="140" width="420" height="480" fill="url(#dusk)"/>
-              <path d="M1330 140h420M1330 620h420M1330 140v480M1540 140v480" stroke="#2A2C2A" stroke-width="10"/>
-              <rect x="1300" y="120" width="30" height="520" fill="#F4F1EA"/>
-              <rect x="-200" y="640" width="2000" height="260" fill="#BFA685"/>
-              <path d="M-200 700h2000M-200 780h2000" stroke="#AD936F" stroke-width="2"/>
-            </g>
-            <g class="l" data-d=".55">
-              <rect x="420" y="560" width="760" height="40" rx="10" fill="#F7F5F1"/>
-              <rect x="400" y="600" width="800" height="120" rx="6" fill="#D6CEC1"/>
-              <rect x="470" y="520" width="190" height="60" rx="18" fill="#FBFAF7"/><rect x="940" y="520" width="190" height="60" rx="18" fill="#FBFAF7"/>
-              <rect x="690" y="530" width="220" height="50" rx="16" fill="#E8E1D3"/>
-              <path d="M780 572 H1200 V700 H760z" fill="#55603F"/><path d="M760 700 H1200 V720 H760z" fill="#46503A"/>
-              <rect x="250" y="590" width="120" height="100" rx="4" fill="#3A3631"/><rect x="1230" y="590" width="120" height="100" rx="4" fill="#3A3631"/>
-              <rect x="280" y="560" width="30" height="30" rx="4" fill="#E6DFD3"/><rect x="1300" y="566" width="40" height="24" rx="3" fill="#2E8C8A"/>
-            </g>
-            <g class="l" data-d="1">
-              <path d="M310 0v400M1290 0v400" stroke="#1F1E1C" stroke-width="3"/>
-              <circle cx="310" cy="420" r="26" fill="#F3E4C6"/><circle cx="1290" cy="420" r="26" fill="#F3E4C6"/>
-              <circle cx="310" cy="420" r="70" fill="#FFE9B8" opacity=".18"/><circle cx="1290" cy="420" r="70" fill="#FFE9B8" opacity=".18"/>
-              <rect x="560" y="780" width="480" height="40" rx="6" fill="#2F2C28"/><rect x="580" y="820" width="14" height="80" fill="#2F2C28"/><rect x="1006" y="820" width="14" height="80" fill="#2F2C28"/>
-              <rect x="600" y="768" width="140" height="14" rx="4" fill="#B08D57"/>
-            </g>
-          </svg>
-          <div class="cap">
-            <span class="num">42 m²</span>
-            <h3>Suíte master</h3>
-            <p>A cabeceira é uma parede inteira de ripas, com iluminação embutida. A janela de canto pega o sol do fim da tarde.</p>
-            <ul><li>Ripado em cumaru</li><li>Closet integrado</li><li>Banho com jardim interno</li></ul>
-          </div>
-        </article>
+    <ol class="dots" id="dots" aria-hidden="true"></ol>
+  </div>
+</section>
 
-        <!-- 4. Gourmet -->
-        <article class="room" data-name="Área gourmet">
-          <svg class="scene" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-            <defs>
-              <linearGradient id="sky2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B9CFD8"/><stop offset="1" stop-color="#F2E5CF"/></linearGradient>
-              <pattern id="deck" width="200" height="30" patternUnits="userSpaceOnUse"><rect width="200" height="30" fill="#B78F65"/><path d="M0 29h200M120 0v30" stroke="#9A7650" stroke-width="2"/></pattern>
-            </defs>
-            <g class="l" data-d=".1">
-              <rect x="-200" width="2000" height="900" fill="url(#sky2)"/>
-              <path d="M-200 520 C200 460 500 500 800 480 S1300 450 1800 500 V700 H-200z" fill="#A9B49A"/>
-              <path d="M-200 560 C300 520 700 560 1000 540 S1500 530 1800 560 V700 H-200z" fill="#8D9978"/>
-            </g>
-            <g class="l" data-d=".4">
-              <rect x="1000" y="380" width="520" height="260" fill="#E3DACA"/>
-              <rect x="1040" y="460" width="440" height="20" fill="#F4F2ED"/><rect x="1040" y="480" width="440" height="160" fill="#2F3230"/>
-              <rect x="1080" y="400" width="120" height="60" fill="#3B3B38"/><rect x="1300" y="410" width="150" height="50" fill="#9A6A43"/>
-              <rect x="-200" y="620" width="2000" height="90" fill="url(#deck)"/>
-              <path d="M-200 710 H1800 V900 H-200z" fill="#3E9C98"/>
-              <path d="M0 760h400M600 790h500M200 840h700M1200 770h300" stroke="#D9F2EF" stroke-width="4" stroke-linecap="round" opacity=".55"/>
-              <rect x="-200" y="706" width="2000" height="10" fill="#D8CFBF"/>
-            </g>
-            <g class="l" data-d=".7">
-              <rect x="260" y="520" width="520" height="18" fill="#3A3631"/>
-              <rect x="290" y="538" width="14" height="90" fill="#3A3631"/><rect x="736" y="538" width="14" height="90" fill="#3A3631"/>
-              <g fill="#F2EEE6"><rect x="230" y="560" width="70" height="60" rx="8"/><rect x="740" y="560" width="70" height="60" rx="8"/><rect x="380" y="572" width="70" height="56" rx="8"/><rect x="600" y="572" width="70" height="56" rx="8"/></g>
-              <circle cx="470" cy="508" r="12" fill="#E2B04A"/><rect x="540" y="494" width="10" height="26" fill="#55603F"/>
-            </g>
-            <g class="l" data-d="1.2">
-              <rect x="-200" y="40" width="2000" height="34" fill="#4A3B2C"/>
-              <g fill="#5A4836"><rect x="40" y="74" width="26" height="10"/><rect x="340" y="74" width="26" height="10"/><rect x="640" y="74" width="26" height="10"/><rect x="940" y="74" width="26" height="10"/><rect x="1240" y="74" width="26" height="10"/></g>
-              <rect x="60" y="74" width="34" height="580" fill="#4A3B2C"/><rect x="1480" y="74" width="34" height="580" fill="#4A3B2C"/>
-              <path d="M94 74 C200 120 160 200 260 230" stroke="#55603F" stroke-width="10" fill="none" stroke-linecap="round"/>
-              <circle cx="150" cy="120" r="16" fill="#626E4A"/><circle cx="210" cy="180" r="14" fill="#4B5538"/><circle cx="250" cy="226" r="12" fill="#626E4A"/>
-            </g>
-          </svg>
-          <div class="cap">
-            <span class="num">48 m²</span>
-            <h3>Área gourmet</h3>
-            <p>A pérgola em madeira filtra o sol sobre a mesa para doze. A piscina de borda prainha começa onde o deck termina.</p>
-            <ul><li>Deck em itaúba</li><li>Churrasqueira e forno a lenha</li><li>Piscina de 14 m</li></ul>
-          </div>
-        </article>
-
+<!-- ============ FICHA ============ -->
+<section id="ficha" class="band ficha">
+  <div class="wrap">
+    <div class="head">
+      <div>
+        <p class="tag dark">Casa Ipê · Condomínio Terra Alta</p>
+        <h2>Uma casa voltada para o pôr do sol, a uma hora de São Paulo.</h2>
+      </div>
+      <div class="buy">
+        <p class="price-big">R$ 8.900.000</p>
+        <p class="muted">Condomínio R$ 1.850/mês · IPTU R$ 9.400/ano</p>
+        <a class="btn" href="#visita">Agendar visita</a>
       </div>
     </div>
-
-    <!-- Texto inicial -->
-    <div class="hero" id="hero">
-      <p class="kicker">Casa Ipê · Itu, SP · 420 m²</p>
-      <h1>Uma casa pensada de dentro para fora.</h1>
-      <p class="lead">A vão projeta residências no interior de São Paulo. Role a página para entrar na casa.</p>
-      <div class="scroll-hint" aria-hidden="true"><span></span></div>
-    </div>
-
-    <!-- Índice dos cômodos -->
-    <ol class="dots" id="dots" aria-hidden="true">
-      <li>Sala</li><li>Cozinha</li><li>Suíte</li><li>Gourmet</li>
-    </ol>
+    <dl class="facts" id="facts"></dl>
+    <p class="body">Projetada pela vão em 2025 e nunca habitada. Pé-direito de 3,40 m na área social, caixilhos piso-teto que correm por inteiro e integram sala, varanda e piscina. Automação de iluminação, aquecimento solar e 24 placas fotovoltaicas.</p>
   </div>
 </section>
 
@@ -306,10 +83,10 @@
 <section id="planta" class="plan">
   <div class="plan-stage">
     <div class="plan-text">
-      <h2>A planta, linha por linha.</h2>
-      <p>Térreo da Casa Ipê. Tudo gira em torno de um eixo: da entrada até a piscina, sem corredores.</p>
+      <h2>Planta do térreo</h2>
+      <p>Da entrada até a piscina em linha reta, sem corredores.</p>
       <ul class="areas" id="areas"></ul>
-      <p class="total"><b>Térreo 254 m²</b> · Superior 166 m² · Terreno 1.800 m²</p>
+      <p class="total"><b>Térreo 254 m²</b> · Superior 166 m²</p>
     </div>
     <div class="plan-fig">
       <svg id="planSvg" viewBox="0 0 1000 640" role="img" aria-label="Planta baixa do térreo da Casa Ipê">
@@ -337,46 +114,24 @@
   </div>
 </section>
 
-<!-- ============ ESTÚDIO ============ -->
-<section id="estudio" class="band studio">
-  <div class="wrap">
-    <div class="intro">
-      <h2>Um estúdio pequeno, de propósito.</h2>
-      <p>Fazemos poucos projetos por ano e acompanhamos cada um da primeira conversa até a entrega das chaves. A gente desenha a casa a partir de como você vive nela, não de uma fachada.</p>
-    </div>
-    <ol class="steps">
-      <li><h3>Escuta</h3><p>Visitamos o terreno e passamos uma tarde entendendo a rotina da família.</p></li>
-      <li><h3>Estudo</h3><p>Volumetria, insolação e implantação. Você recebe a casa em maquete física e 3D.</p></li>
-      <li><h3>Projeto</h3><p>Executivo completo, interiores e luminotécnico, compatibilizados com engenharia.</p></li>
-      <li><h3>Obra</h3><p>Acompanhamento semanal em canteiro até a última peça de marcenaria.</p></li>
-    </ol>
-
-    <h2 class="sub">Projetos</h2>
-    <div class="projects" id="projects"></div>
-    <p class="fine">Estúdio, projetos e endereços são fictícios, criados para portfólio.</p>
-  </div>
-</section>
-
-<!-- ============ CONTATO ============ -->
-<section id="contato" class="band contact">
+<!-- ============ VISITA ============ -->
+<section id="visita" class="band visit">
   <div class="wrap two">
     <div>
-      <h2>Vamos conversar sobre a sua casa.</h2>
-      <p>Conte um pouco sobre o terreno e o que você imagina. Respondemos em até dois dias úteis.</p>
-      <p class="addr">Rua das Palmeiras, 210 · Itu, SP<br>contato@vao.arq.br</p>
+      <h2>Agende uma visita à Casa Ipê.</h2>
+      <p>Visitas acompanhadas pela arquiteta responsável pelo projeto, de segunda a sábado.</p>
+      <p class="addr">Condomínio Terra Alta · Itu, SP<br>(11) 4000-2026 · casaipe@vao.arq.br</p>
     </div>
     <form id="form" novalidate>
       <label for="f-nome">Nome</label>
-      <input id="f-nome" name="nome" autocomplete="name" required>
-      <label for="f-email">E-mail</label>
-      <input id="f-email" name="email" type="email" autocomplete="email" required>
-      <label for="f-tipo">Tipo de projeto</label>
-      <select id="f-tipo" name="tipo">
-        <option>Residência nova</option><option>Reforma</option><option>Interiores</option><option>Casa de campo</option>
+      <input id="f-nome" name="nome" autocomplete="name">
+      <label for="f-tel">Telefone</label>
+      <input id="f-tel" name="tel" type="tel" autocomplete="tel" inputmode="tel">
+      <label for="f-dia">Melhor período</label>
+      <select id="f-dia" name="dia">
+        <option>Manhã, dias úteis</option><option>Tarde, dias úteis</option><option>Sábado</option>
       </select>
-      <label for="f-msg">Mensagem</label>
-      <textarea id="f-msg" name="msg" rows="4"></textarea>
-      <button type="submit">Enviar</button>
+      <button type="submit">Quero visitar</button>
       <p class="status" id="status" role="status"></p>
     </form>
   </div>
@@ -390,10 +145,12 @@
       <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M4 44V4h40v40H30V22H18v22z"/><path class="door" d="M18 22h12v4H18z"/></svg>
       <span><b>vão</b> arquitetura</span>
     </a>
-    <p>© 2026 vão arquitetura. Projeto de portfólio.</p>
+    <p class="credits" id="credits"></p>
+    <p>Imóvel, preço e estúdio fictícios, criados para portfólio.</p>
   </div>
 </footer>
 
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>
