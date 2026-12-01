@@ -49,6 +49,18 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
 .shot img{width:100%;height:100%;object-fit:cover;display:block;will-change:transform,filter;background:#3a3d37}
 .shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,.42) 0%,rgba(0,0,0,0) 22%,rgba(0,0,0,0) 50%,rgba(0,0,0,.6) 100%)}
 
+/* ---------- FACHADA COM A PORTA DA FOTO ---------- */
+.facade{background:#1d1f1c}
+.fwrap{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
+.fimg{position:absolute;inset:0;width:100%;height:100%;display:block;
+  -webkit-mask-image:linear-gradient(#000,#000),linear-gradient(#000,#000);
+  -webkit-mask-size:100% 100%,var(--mw) var(--mh);-webkit-mask-position:0 0,var(--mx) var(--my);-webkit-mask-repeat:no-repeat;-webkit-mask-composite:xor;
+  mask-image:linear-gradient(#000,#000),linear-gradient(#000,#000);
+  mask-size:100% 100%,var(--mw) var(--mh);mask-position:0 0,var(--mx) var(--my);mask-repeat:no-repeat;mask-composite:exclude}
+.fdoor{position:absolute;perspective:700px}
+.fleaf{position:absolute;inset:0;background-repeat:no-repeat;transform-origin:0 50%;will-change:transform,filter;box-shadow:0 0 0 .5px rgba(0,0,0,.4)}
+.fspill{position:absolute;inset:0;background:radial-gradient(ellipse at 30% 60%,rgba(255,226,170,.55),transparent 75%);opacity:0;mix-blend-mode:screen}
+
 /* ---------- PORTAS ---------- */
 /* Cada porta é uma parede com um vão recortado por máscara. O vão mostra a foto do próximo
    ambiente, que fica por baixo. A folha gira (ou corre) e depois a câmera atravessa. */
@@ -94,13 +106,13 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
 .v-glass .leaf{background:linear-gradient(115deg,rgba(255,255,255,.38),rgba(255,255,255,.06) 35%,rgba(255,255,255,.2) 55%,rgba(255,255,255,.04) 70%),rgba(170,205,210,.16);border:8px solid #1E1F1C;backdrop-filter:blur(1px);-webkit-backdrop-filter:blur(1px)}
 .v-glass .handle{right:5%;top:40%;height:20%;width:6px;background:#1E1F1C}
 
-.hero{position:absolute;left:max(5vw,16px);right:max(5vw,16px);bottom:max(8vh,40px);color:#fff;will-change:opacity,transform}
+.hero{position:absolute;right:max(5vw,16px);bottom:max(8vh,40px);max-width:min(560px,44vw);text-align:right;color:#fff;will-change:opacity,transform;z-index:5;text-shadow:0 2px 24px rgba(0,0,0,.35)}
 .tag{font-size:16px;opacity:.9}
 .tag.dark{color:var(--muted);opacity:1}
-.hero h1{font-size:clamp(64px,13vw,190px);font-weight:300;line-height:.9;margin:8px 0 18px;letter-spacing:-.03em}
-.specs{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:18px}
+.hero h1{font-size:clamp(56px,9vw,140px);font-weight:300;line-height:.9;margin:8px 0 18px;letter-spacing:-.03em}
+.specs{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px 22px;font-size:18px}
 .price{font-size:22px;font-weight:500;margin-top:10px}
-.scroll-hint{position:absolute;right:0;bottom:0;display:flex;align-items:center;gap:12px;font-size:15px;opacity:.85}
+.scroll-hint{display:flex;justify-content:flex-end;align-items:center;gap:12px;font-size:15px;opacity:.85;margin-top:22px}
 .scroll-hint span{width:1px;height:48px;background:linear-gradient(#fff 0 0) 0 0/1px 0 no-repeat,rgba(255,255,255,.3);animation:drop 2.2s cubic-bezier(.6,0,.2,1) infinite}
 @keyframes drop{0%{background-size:1px 0;background-position:0 0}50%{background-size:1px 100%;background-position:0 0}100%{background-size:1px 0;background-position:0 100%}}
 
@@ -117,7 +129,8 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
 .dots li.on{opacity:1}
 .dots li.on::after{transform:scale(1.8)}
 @media (max-width:760px){
-  .specs{font-size:16px;gap:4px 16px}
+  .hero{top:88px;bottom:auto;left:16px;right:16px;max-width:none;text-align:left}
+  .specs{font-size:16px;gap:4px 16px;justify-content:flex-start}
   .scroll-hint{display:none}
   .dots li{font-size:0;gap:0}
   .cap ul{display:none}
