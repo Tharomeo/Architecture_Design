@@ -4,13 +4,14 @@ Site conceitual de um estúdio de arquitetura fictício, feito para portfólio.
 
 A página é o anúncio de venda de uma casa, contado como uma visita em 3D guiada pelo scroll:
 
-1. **Fachada** ao entardecer, vista da rua.
-2. **Caminhada até a entrada** pelo caminho de pisantes.
-3. **A porta pivotante abre** e a câmera entra.
-4. **Sala de estar**, mobiliada e iluminada.
-5. Ficha técnica, planta que se desenha e agendamento de visita.
+1. **Fachada** ao entardecer, vista da rua, e caminhada até a entrada.
+2. **Porta pivotante** de nogueira abre e a câmera entra na **sala**.
+3. Porta de giro para a **cozinha** (ilha em quartzito, marcenaria até o teto, mesa de jantar).
+4. Porta de giro para a **suíte master** (cabeceira estofada, armário, cortinas de linho).
+5. Porta de vidro de correr para a **varanda gourmet** com pergolado e **piscina**, de frente para o pôr do sol.
+6. Ficha técnica, planta que se desenha e agendamento de visita.
 
-A casa é modelada em código com [Three.js](https://threejs.org): texturas procedurais (carvalho, nogueira, travertino, concreto), sol baixo com sombras, céu de fim de tarde, luzes internas quentes, reflexos e bloom. Rolagem suave com [Lenis](https://github.com/darkroomengineering/lenis).
+A casa é modelada em código com [Three.js](https://threejs.org): texturas procedurais com relevo (carvalho, nogueira, travertino, quartzito, concreto), árvores com milhares de folhas, água com ondulação, sol baixo com sombras, oclusão ambiente (GTAO), céu de fim de tarde, luzes internas quentes e bloom. Em aparelhos lentos a qualidade é reduzida automaticamente. Rolagem suave com [Lenis](https://github.com/darkroomengineering/lenis).
 
 ## Stack
 

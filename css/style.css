@@ -42,7 +42,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
 @media (max-width:760px){.links a:not(.cta){display:none}.brand span{font-size:16px}}
 
 /* ---------- TOUR ---------- */
-.tour{height:560vh;position:relative;background:#111}
+.tour{height:1200vh;position:relative;background:#111}
 .stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:#1d1f1c}
 .shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,.42) 0%,rgba(0,0,0,0) 22%,rgba(0,0,0,0) 50%,rgba(0,0,0,.6) 100%)}
 
@@ -148,3 +148,6 @@ button:hover{background:#fff}
 .credits a{color:#CFCCC2}
 
 @media (prefers-reduced-motion:reduce){.scroll-hint span{animation:none}}
+
+/* vinheta suave, como lente de câmera */
+.stage::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,transparent 55%,rgba(0,0,0,.28) 100%);z-index:3}
