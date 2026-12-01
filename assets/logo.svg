@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 48" role="img" aria-label="vão arquitetura">
+  <!-- Marca: um bloco maciço com um vão (porta) recortado -->
+  <path fill="#1B1D1A" d="M4 44V4h40v40H30V22H18v22z"/>
+  <path fill="#2E8C8A" d="M18 22h12v4H18z"/>
+  <text x="58" y="31" font-family="Jost, Futura, sans-serif" font-size="26" font-weight="500" fill="#1B1D1A">vão</text>
+  <text x="112" y="31" font-family="Jost, Futura, sans-serif" font-size="15" font-weight="300" fill="#6B6E66">arquitetura</text>
+</svg>
