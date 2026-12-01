@@ -6,11 +6,15 @@
 <title>Casa Ipê · vão arquitetura</title>
 <meta name="description" content="Casa Ipê à venda em Itu, SP. 420 m², 4 suítes, terreno de 1.800 m². Projeto vão arquitetura. Site conceitual de portfólio.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath fill='%231B1D1A' d='M4 44V4h40v40H30V22H18v22z'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://images.unsplash.com">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
-<link rel="preload" as="image" href="https://images.unsplash.com/photo-1721222204126-e7042f2893b1?auto=format&fit=crop&w=2400&q=80">
+<script type="importmap">
+{"imports":{
+  "three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+}}
+</script>
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -32,14 +36,19 @@
 <main id="topo">
 
 <!-- ============ TOUR ============ -->
-<section id="tour" class="tour" aria-label="Tour fotográfico pela Casa Ipê">
+<section id="tour" class="tour" aria-label="Visita 3D pela Casa Ipê">
   <div class="stage">
 
-    <!-- Fotos dos ambientes (montadas pelo JS) -->
-    <div class="scenes" id="scenes"></div>
+    <canvas id="gl" class="gl" aria-label="Visita 3D da Casa Ipê"></canvas>
+    <div class="loading" id="loading">Carregando a casa…</div>
     <div class="shade" aria-hidden="true"></div>
-    <!-- Portas entre um ambiente e outro (montadas pelo JS) -->
-    <div class="portals" id="portals" aria-hidden="true"></div>
+
+    <div class="cap" id="capSala">
+      <span class="num">72 m²</span>
+      <h3>Sala de estar</h3>
+      <p>Pé-direito de 3,10 m, piso de carvalho e um pano de vidro de 4 metros voltado para o jardim.</p>
+      <ul><li>Piso de carvalho</li><li>Parede ripada em nogueira</li><li>Luz indireta</li></ul>
+    </div>
 
     <div class="hero" id="hero">
       <p class="tag">À venda · Itu, SP</p>
@@ -49,7 +58,6 @@
       <div class="scroll-hint" aria-hidden="true"><span></span>Role para entrar</div>
     </div>
 
-    <ol class="dots" id="dots" aria-hidden="true"></ol>
   </div>
 </section>
 
@@ -138,12 +146,13 @@
       <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M4 44V4h40v40H30V22H18v22z"/><path class="door" d="M18 22h12v4H18z"/></svg>
       <span><b>vão</b> arquitetura</span>
     </a>
-    <p class="credits" id="credits"></p>
+    <p>Casa modelada em 3D com <a href="https://threejs.org">Three.js</a>.</p>
     <p>Imóvel, preço e estúdio fictícios, criados para portfólio.</p>
   </div>
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
 <script src="js/main.js"></script>
+<script type="module" src="js/house3d.js"></script>
 </body>
 </html>

@@ -42,69 +42,14 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
 @media (max-width:760px){.links a:not(.cta){display:none}.brand span{font-size:16px}}
 
 /* ---------- TOUR ---------- */
-.tour{height:760vh;position:relative;background:#111}
+.tour{height:560vh;position:relative;background:#111}
 .stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:#1d1f1c}
-.scenes{position:absolute;inset:0;isolation:isolate}
-.shot{position:absolute;inset:0;margin:0;overflow:hidden;visibility:hidden}
-.shot img{width:100%;height:100%;object-fit:cover;display:block;will-change:transform,filter;background:#3a3d37}
 .shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,.42) 0%,rgba(0,0,0,0) 22%,rgba(0,0,0,0) 50%,rgba(0,0,0,.6) 100%)}
 
-/* ---------- FACHADA COM A PORTA DA FOTO ---------- */
-.facade{background:#1d1f1c}
-.fwrap{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
-.fimg{position:absolute;inset:0;width:100%;height:100%;display:block;
-  -webkit-mask-image:linear-gradient(#000,#000),linear-gradient(#000,#000);
-  -webkit-mask-size:100% 100%,var(--mw) var(--mh);-webkit-mask-position:0 0,var(--mx) var(--my);-webkit-mask-repeat:no-repeat;-webkit-mask-composite:xor;
-  mask-image:linear-gradient(#000,#000),linear-gradient(#000,#000);
-  mask-size:100% 100%,var(--mw) var(--mh);mask-position:0 0,var(--mx) var(--my);mask-repeat:no-repeat;mask-composite:exclude}
-.fdoor{position:absolute;perspective:700px}
-.fleaf{position:absolute;inset:0;background-repeat:no-repeat;transform-origin:0 50%;will-change:transform,filter;box-shadow:0 0 0 .5px rgba(0,0,0,.4)}
-.fspill{position:absolute;inset:0;background:radial-gradient(ellipse at 30% 60%,rgba(255,226,170,.55),transparent 75%);opacity:0;mix-blend-mode:screen}
-
-/* ---------- PORTAS ---------- */
-/* Cada porta é uma parede com um vão recortado por máscara. O vão mostra a foto do próximo
-   ambiente, que fica por baixo. A folha gira (ou corre) e depois a câmera atravessa. */
-.portals{position:absolute;inset:0;pointer-events:none}
-.portal{--dw:min(36vh,64vw);--dh:80vh;--floor:10vh;position:absolute;inset:0;visibility:hidden;transform-origin:50% 50%;will-change:transform,opacity}
-.portal.v-ext{--dw:min(46vh,80vw)}
-.wall{position:absolute;inset:0 0 var(--floor) 0;
-  -webkit-mask-image:linear-gradient(#000,#000),linear-gradient(#000,#000);
-  -webkit-mask-size:100% 100%,var(--dw) var(--dh);-webkit-mask-position:0 0,50% 100%;-webkit-mask-repeat:no-repeat;-webkit-mask-composite:xor;
-  mask-image:linear-gradient(#000,#000),linear-gradient(#000,#000);
-  mask-size:100% 100%,var(--dw) var(--dh);mask-position:0 0,50% 100%;mask-repeat:no-repeat;mask-composite:exclude}
-.floor{position:absolute;left:0;right:0;bottom:0;height:var(--floor)}
-.hole,.frame{position:absolute;left:50%;bottom:var(--floor);transform:translateX(-50%)}
-.hole{width:var(--dw);height:var(--dh);overflow:hidden;perspective:1600px}
-.frame{width:calc(var(--dw) + 26px);height:calc(var(--dh) + 13px);border:13px solid #1E1F1C;border-bottom:0;box-shadow:0 0 60px rgba(0,0,0,.18),inset 0 0 0 1px rgba(255,255,255,.06)}
-.leaf{position:absolute;inset:0;transform-origin:0 50%;will-change:transform,filter;box-shadow:inset 0 0 0 1px rgba(0,0,0,.25)}
-.handle{position:absolute;display:block}
-.spill{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 100%,rgba(255,236,200,.55),transparent 70%);opacity:0}
-
-/* fachada: concreto aparente e porta pivotante em madeira */
-.v-ext .wall{background:radial-gradient(ellipse at 50% -10%,rgba(255,255,255,.22),transparent 60%),repeating-linear-gradient(0deg,rgba(0,0,0,.07) 0 1px,transparent 1px 110px),repeating-linear-gradient(90deg,rgba(0,0,0,.05) 0 1px,transparent 1px 240px),linear-gradient(#97928A,#7F7A72)}
-.v-ext .floor{background:linear-gradient(rgba(0,0,0,.35),transparent 30%),linear-gradient(#6E6961,#57534C)}
-.v-ext .leaf{transform-origin:20% 50%;background:linear-gradient(90deg,rgba(0,0,0,.28),rgba(255,255,255,.07) 45%,rgba(0,0,0,.22)),linear-gradient(rgba(255,255,255,.08),transparent 30%,rgba(0,0,0,.18)),repeating-linear-gradient(90deg,#7A4F30 0 20px,#5A381F 20px 23px)}
-.v-ext .handle{right:12%;top:22%;height:56%;width:9px;border-radius:5px;background:linear-gradient(90deg,#E0C48F,#9C7944);box-shadow:3px 0 8px rgba(0,0,0,.45)}
-
-/* sala → cozinha: parede clara e porta laqueada */
-.v-white .wall{background:radial-gradient(ellipse at 50% -10%,rgba(255,250,240,.9),transparent 60%),linear-gradient(transparent 70%,rgba(0,0,0,.1)),#E6E0D5}
-.v-white .floor{background:linear-gradient(#2b2b28 0 4px,rgba(0,0,0,.25) 4px,transparent 40%),repeating-linear-gradient(90deg,rgba(0,0,0,.06) 0 1px,transparent 1px 160px),linear-gradient(#B8926A,#9C7752)}
-.v-white .leaf{background:linear-gradient(90deg,rgba(0,0,0,.08),rgba(255,255,255,.5) 40%,rgba(0,0,0,.06)),#EEEAE2}
-.v-white .handle{right:9%;top:52%;width:22%;height:6px;border-radius:3px;background:#1E1F1C;box-shadow:0 3px 6px rgba(0,0,0,.3)}
-
-/* cozinha → suíte: porta ripada em freijó */
-.v-wood .wall{background:radial-gradient(ellipse at 50% -10%,rgba(255,248,235,.8),transparent 60%),linear-gradient(transparent 70%,rgba(0,0,0,.12)),#DCD4C6}
-.v-wood .floor{background:linear-gradient(#2b2b28 0 4px,rgba(0,0,0,.25) 4px,transparent 40%),repeating-linear-gradient(90deg,rgba(0,0,0,.06) 0 1px,transparent 1px 160px),linear-gradient(#AD865D,#8F6C47)}
-.v-wood .leaf{background:linear-gradient(90deg,rgba(0,0,0,.2),rgba(255,255,255,.1) 45%,rgba(0,0,0,.15)),repeating-linear-gradient(90deg,#B0835A 0 16px,#8E643F 16px 18px)}
-.v-wood .handle{right:10%;top:30%;height:40%;width:7px;border-radius:4px;background:#1E1F1C;box-shadow:3px 0 6px rgba(0,0,0,.35)}
-
-/* suíte → piscina: porta de vidro de correr */
-.v-glass{--dw:min(56vh,84vw)}
-.v-glass .wall{background:radial-gradient(ellipse at 50% -10%,rgba(255,250,240,.85),transparent 60%),linear-gradient(transparent 70%,rgba(0,0,0,.1)),#E3DDD2}
-.v-glass .floor{background:linear-gradient(#2b2b28 0 4px,rgba(0,0,0,.2) 4px,transparent 40%),linear-gradient(#CFC8BB,#B9B1A3)}
-.v-glass .frame{border-width:10px;width:calc(var(--dw) + 20px);height:calc(var(--dh) + 10px)}
-.v-glass .leaf{background:linear-gradient(115deg,rgba(255,255,255,.38),rgba(255,255,255,.06) 35%,rgba(255,255,255,.2) 55%,rgba(255,255,255,.04) 70%),rgba(170,205,210,.16);border:8px solid #1E1F1C;backdrop-filter:blur(1px);-webkit-backdrop-filter:blur(1px)}
-.v-glass .handle{right:5%;top:40%;height:20%;width:6px;background:#1E1F1C}
+/* ---------- VISITA 3D ---------- */
+.gl{position:absolute;inset:0;width:100%;height:100%;display:block;background:#2a3038}
+.loading{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:18px;background:linear-gradient(#5d6b7c,#c9a98a);z-index:4}
+.stage .cap{z-index:5}
 
 .hero{position:absolute;right:max(5vw,16px);bottom:max(8vh,40px);max-width:min(560px,44vw);text-align:right;color:#fff;will-change:opacity,transform;z-index:5;text-shadow:0 2px 24px rgba(0,0,0,.35)}
 .tag{font-size:16px;opacity:.9}
@@ -203,8 +148,3 @@ button:hover{background:#fff}
 .credits a{color:#CFCCC2}
 
 @media (prefers-reduced-motion:reduce){.scroll-hint span{animation:none}}
-@media (max-aspect-ratio:3/4){
-  .portal{--dw:min(36vh,58vw);--dh:66vh;--floor:12vh}
-  .portal.v-ext{--dw:min(46vh,68vw)}
-  .portal.v-glass{--dw:min(56vh,76vw)}
-}

@@ -2,30 +2,31 @@
 
 Site conceitual de um estúdio de arquitetura fictício, feito para portfólio.
 
-A página é o anúncio de venda de uma casa, contado como uma visita guiada pelo scroll:
+A página é o anúncio de venda de uma casa, contado como uma visita em 3D guiada pelo scroll:
 
-1. **Fachada** da Casa Ipê em tela cheia, com aproximação lenta.
-2. **A porta da própria foto abre:** a folha é recortada da imagem da fachada (mesma imagem como `background`, posicionada só no retângulo da porta) e gira em 3D, enquanto um `mask-composite` abre o vão na foto e deixa ver a sala por trás.
-3. **De porta em porta:** sala → cozinha → suíte → porta de vidro de correr até a piscina. Cada porta é uma parede em CSS com o vão recortado por `mask-composite`; a folha gira em 3D (`rotateY`) ou corre, e a câmera atravessa escalando a parede.
-4. **Planta baixa** que se desenha linha por linha (`stroke-dashoffset` + `pathLength="1"`).
-5. Ficha técnica, preço e agendamento de visita.
+1. **Fachada** ao entardecer, vista da rua.
+2. **Caminhada até a entrada** pelo caminho de pisantes.
+3. **A porta pivotante abre** e a câmera entra.
+4. **Sala de estar**, mobiliada e iluminada.
+5. Ficha técnica, planta que se desenha e agendamento de visita.
 
-Rolagem suave com [Lenis](https://github.com/darkroomengineering/lenis). Fotos do [Unsplash](https://unsplash.com), com créditos no rodapé.
+A casa é modelada em código com [Three.js](https://threejs.org): texturas procedurais (carvalho, nogueira, travertino, concreto), sol baixo com sombras, céu de fim de tarde, luzes internas quentes, reflexos e bloom. Rolagem suave com [Lenis](https://github.com/darkroomengineering/lenis).
 
 ## Stack
 
-HTML, CSS e JavaScript puro, sem build. Única dependência: Lenis via CDN (opcional; sem ele a rolagem é nativa).
+HTML, CSS e JavaScript puro, sem build. Three.js e Lenis via CDN.
 
 ```
 index.html      estrutura e planta em SVG
+js/house3d.js   a casa em 3D e a câmera guiada pelo scroll
 css/style.css   estilos
-js/main.js      tour guiado pelo scroll, planta, ficha e formulário
+js/main.js      ficha, planta, rolagem suave e formulário
 assets/logo.svg logotipo
 ```
 
 ## Rodar localmente
 
-Abra o `index.html` no navegador, ou sirva a pasta:
+Sirva a pasta (módulos ES não carregam via `file://`):
 
 ```bash
 python3 -m http.server 8000
