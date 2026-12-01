@@ -5,8 +5,8 @@ Site conceitual de um estúdio de arquitetura fictício, feito para portfólio.
 A página é o anúncio de venda de uma casa, contado como uma visita guiada pelo scroll:
 
 1. **Fachada** da Casa Ipê em tela cheia, com aproximação lenta.
-2. **Entrada** na casa com uma luz quente, como quem atravessa o vidro.
-3. **Tour pelos ambientes** (sala, cozinha, suíte, piscina) com cruzamentos longos e aproximação contínua em cada foto.
+2. **A porta abre** e você entra na sala.
+3. **De porta em porta:** sala → cozinha → suíte → porta de vidro de correr até a piscina. Cada porta é uma parede em CSS com o vão recortado por `mask-composite`; a folha gira em 3D (`rotateY`) ou corre, e a câmera atravessa escalando a parede.
 4. **Planta baixa** que se desenha linha por linha (`stroke-dashoffset` + `pathLength="1"`).
 5. Ficha técnica, preço e agendamento de visita.
 

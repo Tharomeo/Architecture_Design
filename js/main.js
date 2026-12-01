@@ -37,78 +37,120 @@
   ];
 
   /* ---------------- MONTAGEM ---------------- */
-  $('#rooms').innerHTML = ROOMS.map((r, i) => `
+  // Cena 0 é a fachada; as demais são os ambientes, na ordem em que se atravessa a casa.
+  const SCENES = [{ n: 'Fachada', id: 'photo-1721222204126-e7042f2893b1' }, ...ROOMS];
+  // Porta que leva de uma cena à seguinte
+  const DOORS = ['ext', 'white', 'wood', 'glass'];
+
+  $('#scenes').innerHTML = SCENES.map((r, i) => `
     <figure class="shot">
       <img src="${img(r.id, 2400)}"
            srcset="${img(r.id, 1200)} 1200w, ${img(r.id, 2400)} 2400w, ${img(r.id, 3200)} 3200w"
-           sizes="100vw" alt="${r.n} da Casa Ipê" ${i ? 'loading="lazy"' : ''} decoding="async">
-      <figcaption class="cap">
+           sizes="100vw" alt="${r.n} da Casa Ipê" ${i > 1 ? 'loading="lazy"' : 'fetchpriority="high"'} decoding="async">
+      ${i ? `<figcaption class="cap">
         <span class="num">${r.a}</span>
         <h3>${r.n}</h3>
         <p>${r.t}</p>
         <ul>${r.f.map(x => `<li>${x}</li>`).join('')}</ul>
-      </figcaption>
+      </figcaption>` : ''}
     </figure>`).join('');
+  $('#portals').innerHTML = DOORS.map(v => `
+    <div class="portal v-${v}">
+      <div class="wall"></div><div class="floor"></div>
+      <div class="hole"><div class="spill"></div><div class="leaf"><i class="handle"></i></div></div>
+      <div class="frame"></div>
+    </div>`).join('');
   $('#dots').innerHTML = ROOMS.map(r => `<li>${r.short}</li>`).join('');
   $('#facts').innerHTML = FACTS.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
   $('#credits').innerHTML = 'Fotos: ' + CREDITS.map(([k, who, url]) => `${k}, <a href="${url}">${who}</a>`).join(' · ') + ', via Unsplash.';
 
   /* ---------------- TOUR ---------------- */
-  const tour = $('#tour');
-  const extImg = $('#ext img'), veil = $('#veil'), hero = $('#hero');
-  const shots = $$('#rooms .shot'), shotImgs = shots.map(s => $('img', s)), caps = shots.map(s => $('.cap', s));
+  const tour = $('#tour'), hero = $('#hero');
+  const shots = $$('#scenes .shot'), shotImgs = shots.map(s => $('img', s)), caps = shots.map(s => $('.cap', s));
+  const portals = $$('#portals .portal').map(el => ({ el, leaf: $('.leaf', el), spill: $('.spill', el) }));
   const dots = $$('#dots li'), dotsBox = $('#dots');
 
-  // Linha do tempo (fração do scroll da seção)
-  const ZOOM_END = 0.24;          // fim da aproximação na fachada
-  const START = 0.24, LEN = 0.19; // cada ambiente ocupa LEN
-  const X = 0.045;                // meia-duração do cruzamento entre ambientes
-  const at = i => START + i * LEN;
+  // Linha do tempo: parado na fachada → porta → parado na sala → porta → ...
+  const TL = [{ k: 'stay', s: 0, len: 0.55 }];
+  for (let i = 1; i < SCENES.length; i++) {
+    TL.push({ k: 'door', a: i - 1, b: i, len: 1.1 });
+    TL.push({ k: 'stay', s: i, len: 0.7 });
+  }
+  const TOTAL = TL.reduce((n, x) => n + x.len, 0);
+
+  // Escala de uma foto enquanto você está parado nela: aproxima devagar
+  const STAY_FROM = 1.0, STAY_TO = 1.06;
+
+  const show = (i, z, scale, filter = 'none', o = 1) => {
+    shots[i].style.visibility = 'visible';
+    shots[i].style.zIndex = z;
+    shots[i].style.opacity = o;
+    shotImgs[i].style.transform = `scale(${scale})`;
+    shotImgs[i].style.filter = filter;
+  };
+  const caption = (i, o, dy = 0) => {
+    if (!caps[i]) return;
+    caps[i].style.opacity = o;
+    caps[i].style.transform = `translateY(${dy}px)`;
+  };
 
   const drawTour = p => {
-    // 1) Aproximação na fachada: começa lenta e acelera, como quem caminha até a porta
-    const z = range(p, 0, ZOOM_END);
-    extImg.style.transform = `scale(${1 + 1.6 * easeIn(z)}) translateY(${-2 * z}%)`;
-    extImg.style.filter = `blur(${8 * range(p, 0.15, ZOOM_END)}px) brightness(${1 + 0.25 * range(p, 0.12, ZOOM_END)})`;
+    // Onde estamos na linha do tempo
+    let u = p * TOTAL, seg = TL[TL.length - 1], t = 1;
+    for (const x of TL) { if (u <= x.len) { seg = x; t = u / x.len; break; } u -= x.len; }
 
-    extImg.parentNode.style.visibility = p > 0.3 ? 'hidden' : 'visible';
+    shots.forEach(s => (s.style.visibility = 'hidden'));
+    caps.forEach(c => c && (c.style.opacity = 0));
+    portals.forEach(d => (d.el.style.visibility = 'hidden'));
 
-    // 2) Luz quente ao atravessar o vidro
-    veil.style.opacity = 0.85 * smooth(range(p, 0.13, 0.205)) * (1 - smooth(range(p, 0.215, 0.3)));
+    let room = -1; // ambiente destacado no índice lateral
 
-    // 3) Texto inicial
-    const ho = 1 - smooth(range(p, 0, 0.07));
+    if (seg.k === 'stay') {
+      const i = seg.s;
+      show(i, 1, STAY_FROM + (STAY_TO - STAY_FROM) * t);
+      const c = smooth(range(t, 0.02, 0.35));
+      caption(i, c, (1 - c) * 30);
+      room = i - 1;
+    } else {
+      const { a, b } = seg, d = portals[a], ext = a === 0;
+
+      // A) aproximação: a foto atual cresce e desfoca; a parede com a porta fechada surge
+      const ap = range(t, 0, 0.3);
+      const grow = ext ? 1.1 * easeIn(ap) : 0.3 * easeIn(ap);
+      if (t < 0.3) show(a, 1, STAY_TO + grow, `blur(${6 * range(t, 0.12, 0.3)}px)`);
+      caption(a, 1 - smooth(range(t, 0, 0.1)), -20 * range(t, 0, 0.1));
+
+      // Próximo ambiente surge junto com a parede, então só aparece pelo vão da porta
+      const fadeIn = smooth(range(t, 0.04, 0.3));
+      const thru = range(t, 0.62, 1);
+      show(b, 2, 1.38 - 0.38 * easeOut(thru), `brightness(${0.7 + 0.3 * smooth(range(t, 0.35, 0.9))})`, fadeIn);
+
+      // B) a porta abre
+      const open = smooth(range(t, 0.3, 0.64));
+      d.leaf.style.transform = DOORS[a] === 'glass'
+        ? `translateX(${-open * 103}%)`
+        : `rotateY(${open * 98}deg)`;
+      d.leaf.style.filter = `brightness(${1 - 0.5 * open})`;
+      d.spill.style.opacity = open * (1 - thru);
+
+      // C) atravessa: a parede cresce até sair da tela
+      const approach = 0.8 + 0.2 * easeOut(ap) + 0.05 * open;
+      const pass = Math.pow(7, easeIn(thru));
+      d.el.style.visibility = 'visible';
+      d.el.style.opacity = fadeIn * (1 - smooth(range(t, 0.88, 1)));
+      d.el.style.transform = `scale(${approach * pass})`;
+
+      room = (t < 0.62 ? a : b) - 1;
+    }
+
+    // Texto inicial some ao começar a andar até a porta
+    const ho = 1 - smooth(range(p * TOTAL, 0.25, 0.75));
     hero.style.opacity = ho;
     hero.style.transform = `translateY(${(1 - ho) * -50}px)`;
     hero.style.visibility = ho <= 0 ? 'hidden' : 'visible';
 
-    // 4) Ambientes: cruzamentos longos + aproximação lenta e contínua
-    let best = 0, bestO = 0;
-    shots.forEach((s, i) => {
-      const a = at(i), next = at(i + 1);
-      const fadeIn = i === 0 ? smooth(range(p, 0.18, 0.27)) : smooth(range(p, a - X, a + X));
-      const o = fadeIn; // cada ambiente fica por cima do anterior (zIndex), então não precisa sumir
-
-      s.style.opacity = o;
-      s.style.visibility = o <= 0.001 ? 'hidden' : 'visible';
-      s.style.zIndex = i + 1;
-
-      const k = i === 0 ? easeOut(range(p, 0.18, a + LEN)) : range(p, a - X, a + LEN);
-      const from = i === 0 ? 1.32 : 1.14;
-      const drift = (i % 2 ? -1 : 1) * 1.2 * k;
-      shotImgs[i].style.transform = `scale(${from - (from - 1.06) * k}) translateX(${drift}%)`;
-
-      const cIn = smooth(range(p, a + 0.01, a + 0.06));
-      const cOut = i === shots.length - 1 ? 0 : smooth(range(p, next - 0.06, next - 0.015));
-      const c = cIn * (1 - cOut);
-      caps[i].style.opacity = c;
-      caps[i].style.transform = `translateY(${(1 - cIn) * 30 - cOut * 20}px)`;
-
-      const vis = fadeIn * (i === shots.length - 1 ? 1 : 1 - range(p, next - X, next + X));
-      if (vis > bestO) { bestO = vis; best = i; }
-    });
-    dotsBox.style.opacity = smooth(range(p, 0.24, 0.3));
-    dots.forEach((d, i) => d.classList.toggle('on', i === best));
+    dotsBox.style.opacity = room >= 0 ? 1 : 0;
+    dots.forEach((el, i) => el.classList.toggle('on', i === room));
   };
 
   /* ---------------- PLANTA ---------------- */
