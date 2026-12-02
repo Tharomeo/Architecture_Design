@@ -76,6 +76,40 @@ function grain(g, x, y, w, h, n, rgb, a0, a1) {
     g.stroke();
   }
 }
+// Ruído de valor periódico (as texturas emendam sem costura) e fbm
+let NS = 1;
+const hash = (x, y) => { const h = Math.sin(x * 127.1 + y * 311.7 + NS * 74.7) * 43758.5453; return h - Math.floor(h); };
+function vnoise(x, y, P) {
+  const ix = Math.floor(x), iy = Math.floor(y), fx = x - ix, fy = y - iy;
+  const ux = fx * fx * (3 - 2 * fx), uy = fy * fy * (3 - 2 * fy);
+  const m = v => ((v % P) + P) % P, x0 = m(ix), y0 = m(iy), x1 = m(ix + 1), y1 = m(iy + 1);
+  const a = hash(x0, y0), b = hash(x1, y0), c = hash(x0, y1), d = hash(x1, y1);
+  return a + (b - a) * ux + (c - a) * uy + (a - b - c + d) * ux * uy;
+}
+function fbm(x, y, P, oct = 5) { let v = 0, a = 0.5, f = 1; for (let i = 0; i < oct; i++) { v += a * vnoise(x * f, y * f, P * f); a *= 0.5; f *= 2; } return v; }
+// gera textura de cor e normal map a partir de uma função de altura h(u,v) ∈ [0,1]
+function fromHeight(size, heightFn, colorFn, strength = 2) {
+  const H = new Float32Array(size * size);
+  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) H[y * size + x] = heightFn(x / size, y / size, x, y);
+  const mk = () => { const c = document.createElement('canvas'); c.width = c.height = size; return c; };
+  const cc = mk(), cn = mk(), gc = cc.getContext('2d'), gn = cn.getContext('2d');
+  const ic = gc.createImageData(size, size), inn = gn.createImageData(size, size);
+  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+    const i = y * size + x, h = H[i];
+    const dx = H[y * size + (x + 1) % size] - H[y * size + (x - 1 + size) % size];
+    const dy = H[((y + 1) % size) * size + x] - H[((y - 1 + size) % size) * size + x];
+    const nx = -dx * strength, ny = -dy * strength, l = Math.hypot(nx, ny, 1);
+    inn.data[i * 4] = (nx / l * 0.5 + 0.5) * 255; inn.data[i * 4 + 1] = (ny / l * 0.5 + 0.5) * 255; inn.data[i * 4 + 2] = (1 / l * 0.5 + 0.5) * 255; inn.data[i * 4 + 3] = 255;
+    const [r, g, b] = colorFn(h, x / size, y / size);
+    ic.data[i * 4] = r; ic.data[i * 4 + 1] = g; ic.data[i * 4 + 2] = b; ic.data[i * 4 + 3] = 255;
+  }
+  gc.putImageData(ic, 0, 0); gn.putImageData(inn, 0, 0);
+  const t = c => { const x = new THREE.CanvasTexture(c); x.wrapS = x.wrapT = THREE.RepeatWrapping; x.anisotropy = ANISO; return x; };
+  const color = t(cc); color.colorSpace = THREE.SRGBColorSpace;
+  return { color, normal: t(cn) };
+}
+const withRepeat = (t, r) => { const c = t.clone(); c.repeat.set(r, r); c.needsUpdate = true; return c; };
+
 const T = {};
 // carvalho claro em réguas largas (piso da sala). Tile = 2 m
 T.oak = tex(1024, (g, s) => {
@@ -224,6 +258,57 @@ T.water = (() => {
   const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(3, 3); return t;
 })();
 
+// bouclé: laçadas pequenas e irregulares
+NS = 3;
+const loops = Array.from({ length: 2600 }, () => [rand(), rand(), rr(0.004, 0.011)]);
+T.boucle = (() => {
+  const size = 512, G = new Float32Array(size * size);
+  for (const [lx, ly, r] of loops) {
+    const R = Math.ceil(r * size);
+    for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++) {
+      const d = Math.hypot(dx, dy) / R; if (d > 1) continue;
+      const x = (Math.floor(lx * size) + dx + size) % size, y = (Math.floor(ly * size) + dy + size) % size;
+      G[y * size + x] = Math.max(G[y * size + x], Math.cos(d * Math.PI / 2) * (0.6 + 0.4 * Math.sin(d * 9)));
+    }
+  }
+  return fromHeight(size, (u, v, x, y) => 0.75 * G[y * size + x] + 0.25 * fbm(u * 16, v * 16, 16, 3),
+    h => { const k = 0.72 + 0.28 * h; return [236 * k, 229 * k, 216 * k]; }, 5);
+})();
+// trama de linho: fios cruzados com irregularidades (slub)
+NS = 5;
+T.weave = fromHeight(512, (u, v) => {
+  const f = 96, x = u * f, y = v * f;
+  const over = (Math.floor(x) + Math.floor(y)) % 2 === 0;
+  const warp = 0.5 + 0.5 * Math.sin(y * Math.PI * 2), weft = 0.5 + 0.5 * Math.sin(x * Math.PI * 2);
+  const slub = fbm(u * 4, v * 64, 4, 3) * 0.35;
+  return 0.6 * (over ? warp : weft) + slub;
+}, h => { const k = 0.8 + 0.2 * h; return [242 * k, 236 * k, 226 * k]; }, 3);
+// couro: grão fino + vincos suaves + variação de tom
+NS = 7;
+T.leather = fromHeight(512, (u, v) => {
+  const grain = 1 - Math.abs(fbm(u * 48, v * 48, 48, 3) * 2 - 1);
+  const crease = Math.pow(1 - Math.abs(Math.sin((u * 5 + fbm(u * 3, v * 3, 3, 3) * 2) * Math.PI)), 12);
+  return 0.7 * grain - 0.25 * crease;
+}, (h, u, v) => { const t = fbm(u * 3, v * 3, 3, 4); const k = 0.82 + 0.3 * t + 0.08 * h; return [150 * k, 92 * k, 55 * k]; }, 2.2);
+// mármore Calacatta: fundo branco nebuloso, um veio principal sinuoso com halo e veios finos raros
+NS = 11;
+T.marble = fromHeight(1024, (u, v) => {
+  const wx = fbm(u * 2, v * 2, 2, 5), wy = fbm(u * 2 + 5.2, v * 2 + 1.3, 2, 5);
+  const f1 = fbm(u * 1.5 + wx * 1.4, v * 1.5 + wy * 1.4, 1.5 * 1, 6);
+  const width = 0.006 + 0.016 * fbm(u * 3 + 9, v * 3, 3, 3);
+  const d1 = (f1 - 0.5) / width;
+  const main = Math.exp(-d1 * d1), halo = Math.exp(-Math.pow((f1 - 0.5) / 0.06, 2)) * 0.22;
+  const f2 = fbm(u * 4 + wy * 2, v * 4 + wx * 2, 4, 5);
+  const d2 = (f2 - 0.47) / 0.0035;
+  const thin = Math.exp(-d2 * d2) * 0.55 * (fbm(u * 2 + 3, v * 2 + 3, 2, 3) > 0.48 ? 1 : 0.25);
+  return 1 - Math.min(1, main * 0.95 + halo + thin);
+}, (h, u, v) => {
+  const cloud = fbm(u * 6, v * 6, 6, 4), vein = 1 - h;
+  const warm = fbm(u * 2 + 7, v * 2, 2, 3);
+  const base = 242 + 9 * (cloud - 0.5);
+  return [base - vein * (120 - warm * 40), base - vein * (124 - warm * 28) - 1, base - vein * (124 - warm * 5) - 4];
+}, 0.8);
+
 /* ================= materiais ================= */
 const std = (o, tile = 1) => { const m = new THREE.MeshStandardMaterial(o); m.userData.tile = tile; return m; };
 const M = {
@@ -245,11 +330,11 @@ const M = {
   led: new THREE.MeshStandardMaterial({ color: 0xffe2b0, emissive: 0xffd49a, emissiveIntensity: 6 }),
   ledSoft: new THREE.MeshStandardMaterial({ color: 0xffe2b0, emissive: 0xffcf8a, emissiveIntensity: 2.2 }),
   glass: new THREE.MeshPhysicalMaterial({ color: 0x9fb3b4, roughness: 0.03, metalness: 0, transparent: true, opacity: 0.14, envMapIntensity: 2.5, side: THREE.DoubleSide, depthWrite: false }),
-  fabric: std({ map: T.fabric, roughness: 1 }, 0.6),
-  cushion: std({ map: T.fabric, color: 0xb8ab96, roughness: 1 }, 0.6),
-  leather: std({ color: 0x8a5532, roughness: 0.45 }),
+  fabric: new THREE.MeshPhysicalMaterial({ map: withRepeat(T.boucle.color, 5), normalMap: withRepeat(T.boucle.normal, 5), color: 0xe8e1d3, roughness: 1, sheen: 1, sheenRoughness: 0.75, sheenColor: 0xfff6e8 }),
+  cushion: new THREE.MeshPhysicalMaterial({ map: withRepeat(T.weave.color, 3), normalMap: withRepeat(T.weave.normal, 3), color: 0xb79f7d, roughness: 1, sheen: 1, sheenRoughness: 0.6, sheenColor: 0xe6d2b0 }),
+  leather: new THREE.MeshPhysicalMaterial({ map: withRepeat(T.leather.color, 3), normalMap: withRepeat(T.leather.normal, 3), normalScale: new THREE.Vector2(0.8, 0.8), roughness: 0.5, clearcoat: 0.25, clearcoatRoughness: 0.5 }),
   rug: std({ map: T.rug, roughness: 1 }),
-  travTable: std({ map: T.trav, roughness: 0.4 }, 1.2),
+  travTable: new THREE.MeshPhysicalMaterial({ map: T.marble.color, normalMap: T.marble.normal, normalScale: new THREE.Vector2(0.3, 0.3), roughness: 0.14, clearcoat: 0.5, clearcoatRoughness: 0.12 }),
   leaf: std({ color: 0x3f5a2b, roughness: 0.75, side: THREE.DoubleSide }),
   olive: std({ color: 0x66753f, roughness: 0.95 }),
   bark: std({ color: 0x4a3c30, roughness: 1 }),
@@ -261,13 +346,13 @@ const M = {
   hedge: std({ color: 0x33421f, roughness: 1 }),
   far: std({ color: 0x2c3524, roughness: 1 }),
   deck: std({ map: T.deck, roughness: 0.7 }, 2.6),
-  quartz: std({ map: T.quartz, roughness: 0.25 }, 2.4),
+  quartz: Object.assign(new THREE.MeshPhysicalMaterial({ map: T.marble.color, normalMap: T.marble.normal, normalScale: new THREE.Vector2(0.3, 0.3), roughness: 0.14, clearcoat: 0.5, clearcoatRoughness: 0.12 }), { userData: { tile: 2.0 } }),
   porcelain: std({ map: T.porcelain, roughness: 0.35 }, 2.4),
   poolTile: std({ map: T.poolTile, roughness: 0.4 }, 1),
-  linen: std({ map: T.linen, roughness: 1 }, 0.8),
-  duvet: std({ map: T.linen, color: 0xe2d8c8, roughness: 1 }, 0.8),
-  throw: std({ map: T.fabric, color: 0x6c7550, roughness: 1 }, 0.5),
-  boucle: std({ map: T.fabric, color: 0xcfc3ae, roughness: 1 }, 0.4),
+  linen: new THREE.MeshPhysicalMaterial({ map: withRepeat(T.weave.color, 4), normalMap: withRepeat(T.weave.normal, 4), color: 0xf6f2ea, roughness: 1, sheen: 1, sheenRoughness: 0.8, sheenColor: 0xffffff }),
+  duvet: new THREE.MeshPhysicalMaterial({ map: withRepeat(T.weave.color, 9), normalMap: withRepeat(T.weave.normal, 9), color: 0xe9e0d0, roughness: 1, sheen: 1, sheenRoughness: 0.8, sheenColor: 0xfff8ec, side: THREE.DoubleSide }),
+  throw: new THREE.MeshPhysicalMaterial({ map: withRepeat(T.boucle.color, 6), normalMap: withRepeat(T.boucle.normal, 6), color: 0x6f7a52, roughness: 1, sheen: 1, sheenRoughness: 0.6, sheenColor: 0xb8c48e, side: THREE.DoubleSide }),
+  boucle: new THREE.MeshPhysicalMaterial({ map: withRepeat(T.boucle.color, 3), normalMap: withRepeat(T.boucle.normal, 3), color: 0xd9ccb5, roughness: 1, sheen: 1, sheenRoughness: 0.7, sheenColor: 0xfff2dc }),
   curtain: new THREE.MeshStandardMaterial({ map: T.linen, color: 0xf4efe6, roughness: 1, transparent: true, opacity: 0.72, side: THREE.DoubleSide }),
   darkGlass: std({ color: 0x0c0d0e, roughness: 0.08, metalness: 0.4 }),
   water: new THREE.MeshPhysicalMaterial({ color: 0x2b8f93, roughness: 0.04, metalness: 0, normalMap: T.water, normalScale: new THREE.Vector2(0.35, 0.35), transparent: true, opacity: 0.8, envMapIntensity: 2.2 }),
@@ -339,7 +424,7 @@ function grasses(x0, x1, z0, z1, y, n, h = 0.6) {
   const o = new THREE.Object3D(), c = new THREE.Color();
   for (let i = 0; i < n; i++) {
     o.position.set(rr(x0, x1), y, rr(z0, z1));
-    o.rotation.set(rr(-.35, .35), rand() * 6.28, rr(-.35, .35));
+    o.rotation.set(rr(-.25, .25), rand() * 6.28, rr(-.25, .25));
     o.scale.set(1, h * rr(0.6, 1.3), 1); o.updateMatrix(); im.setMatrixAt(i, o.matrix);
     im.setColorAt(i, c.setHSL(rr(0.2, 0.27), rr(0.35, 0.55), rr(0.22, 0.38)));
   }
@@ -364,6 +449,54 @@ function leafTree(x, z, y0, h, crown, cards = 700, lean = 0.15, size = 0.55) {
     im.setColorAt(i, c.setHSL(rr(0.2, 0.26), rr(0.15, 0.35), rr(0.55, 0.85)));
   }
   im.castShadow = true; im.receiveShadow = true; root.add(im);
+}
+
+// normais nulas viram NaN no shader (e o bloom espalha pixels pretos): troca por "para cima"
+function safeNormals(g) {
+  const n = g.attributes.normal;
+  for (let i = 0; i < n.count; i++) { const x = n.getX(i), y = n.getY(i), z = n.getZ(i); if (!(Math.hypot(x, y, z) > 1e-4)) n.setXYZ(i, 0, 1, 0); }
+  n.needsUpdate = true; return g;
+}
+// Estofado estufado: caixa arredondada inflada no meio da face (eixo da espessura)
+function puffy(w, h, d, r, axis = 'y', inflate = 0.03, seg = 8) {
+  const g = new RoundedBoxGeometry(w, h, d, seg, r), p = g.attributes.position;
+  const half = { x: w / 2, y: h / 2, z: d / 2 };
+  const others = { x: ['y', 'z'], y: ['x', 'z'], z: ['x', 'y'] }[axis];
+  const get = { x: i => p.getX(i), y: i => p.getY(i), z: i => p.getZ(i) };
+  const set = { x: (i, v) => p.setX(i, v), y: (i, v) => p.setY(i, v), z: (i, v) => p.setZ(i, v) };
+  for (let i = 0; i < p.count; i++) {
+    const a = get[others[0]](i) / half[others[0]], b = get[others[1]](i) / half[others[1]];
+    const f = Math.max(0, 1 - a * a) * Math.max(0, 1 - b * b);
+    const v = get[axis](i); set[axis](i, v + Math.sign(v) * inflate * f);
+  }
+  g.computeVertexNormals();
+  return safeNormals(g);
+}
+// Tecido sobre a cama: cobre o topo e cai pelas laterais e pelos pés, com dobras
+function drape({ x0, x1, zc, width, top, side = 0.3, foot = 0.3, wrinkle = 0.012, mat, seed: sd = 1 }) {
+  const nx = 90, nz = 90, g = new THREE.PlaneGeometry(1, 1, nx, nz), p = g.attributes.position;
+  const L = (x1 - x0) + foot, Wt = width + 2 * side, hw = width / 2;
+  for (let i = 0; i < p.count; i++) {
+    const a = p.getX(i) + 0.5, b = p.getY(i) + 0.5;
+    const along = a * L - foot;                 // < 0 = parte que cai nos pés
+    const across = (b - 0.5) * Wt;              // |across| > hw = parte que cai na lateral
+    let x = x0 + Math.max(along, 0), z = zc + Math.max(-hw, Math.min(hw, across)), y = top;
+    const ds = Math.max(0, Math.abs(across) - hw), df = Math.max(0, -along);
+    // canto arredondado ao passar da borda
+    const rs = Math.min(ds, 0.05), rf = Math.min(df, 0.05);
+    z += Math.sign(across) * (rs > 0 ? 0.03 * Math.sin(rs / 0.05 * Math.PI / 2) : 0);
+    x -= rf > 0 ? 0.03 * Math.sin(rf / 0.05 * Math.PI / 2) : 0;
+    y -= ds + df;
+    // dobras: ondas que ficam mais fortes onde o tecido cai
+    const fall = Math.min(1, (ds + df) * 6);
+    const n = Math.sin(z * 23 + sd) * Math.sin(x * 7 + sd * 2) + 0.6 * Math.sin(x * 19 - z * 5 + sd);
+    const off = wrinkle * (0.35 + fall * 1.6) * n;
+    if (ds > 0) z += Math.sign(across) * off; else if (df > 0) x -= off; else y += off * 0.5 + 0.012;
+    p.setXYZ(i, x, y, z);
+  }
+  g.computeVertexNormals(); safeNormals(g);
+  const m = new THREE.Mesh(g, mat); m.castShadow = true; m.receiveShadow = true; root.add(m);
+  return m;
 }
 
 /* ================= TERRENO E ENTORNO ================= */
@@ -492,8 +625,12 @@ S(3.4, 0.22, 1.05, 1.6, sy + 0.17, -7.1, M.fabric);              // base
 S(3.4, 0.5, 0.26, 1.6, sy + 0.52, -7.52, M.fabric);              // encosto
 S(1.05, 0.22, 1.9, 3.82, sy + 0.17, -6.2, M.fabric);             // chaise
 S(0.26, 0.42, 1.0, 4.42, sy + 0.42, -6.95, M.fabric);            // braço
-for (let i = 0; i < 3; i++) S(1.05, 0.16, 0.9, 0.42 + i * 1.12, sy + 0.36, -7.03, M.fabric, 0.07); // assentos
-for (let i = 0; i < 3; i++) S(0.5, 0.44, 0.16, 0.3 + i * 0.9, sy + 0.66, -7.32, M.cushion, 0.08).rotation.x = -0.15; // almofadas
+const P = (geo, x, y, z, mat) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; root.add(m); return m; };
+for (let i = 0; i < 3; i++) P(puffy(1.08, 0.16, 0.9, 0.06, 'y', 0.035), 0.42 + i * 1.12, sy + 0.36, -7.03, M.fabric);       // assentos
+for (let i = 0; i < 3; i++) P(puffy(1.08, 0.42, 0.18, 0.07, 'z', 0.05), 0.42 + i * 1.12, sy + 0.66, -7.38, M.fabric).rotation.x = -0.12; // encostos soltos
+P(puffy(1.0, 0.16, 1.8, 0.06, 'y', 0.035), 3.82, sy + 0.36, -6.15, M.fabric);                                              // assento da chaise
+const pil = [[0.25, -0.2, M.cushion], [0.95, 0.12, M.throw], [1.95, -0.1, M.cushion], [2.75, 0.18, M.leather]];
+for (const [x, rz, mat] of pil) { const c = P(puffy(0.48, 0.48, 0.14, 0.06, 'z', 0.07), x, sy + 0.7, -7.2, mat); c.rotation.set(-0.25, 0, rz); }
 // mesas de centro
 { const t1 = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.6, 0.34, 48), M.travTable); t1.position.set(1.5, sy + 0.17, -5.2); t1.castShadow = t1.receiveShadow = true; root.add(t1);
   const t2 = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.38, 0.26, 40), M.walnut); t2.position.set(2.45, sy + 0.13, -4.6); t2.castShadow = true; root.add(t2);
@@ -502,7 +639,9 @@ for (let i = 0; i < 3; i++) S(0.5, 0.44, 0.16, 0.3 + i * 0.9, sy + 0.66, -7.32, 
 // poltrona de couro
 { const g = new THREE.Group(); g.position.set(-0.6, 0, -4.2); g.rotation.y = 0.9; root.add(g);
   const add = (w, h, d, x, y, z, m, r) => { const s = new THREE.Mesh(new RoundedBoxGeometry(w, h, d, 3, r), m); s.position.set(x, y, z); s.castShadow = true; g.add(s); };
-  add(0.85, 0.2, 0.8, 0, sy + 0.3, 0, M.leather, 0.07); add(0.85, 0.5, 0.14, 0, sy + 0.6, -0.36, M.leather, 0.06);
+  const pf = (geo, x, y, z) => { const s = new THREE.Mesh(geo, M.leather); s.position.set(x, y, z); s.castShadow = true; g.add(s); return s; };
+  pf(puffy(0.72, 0.16, 0.72, 0.06, 'y', 0.04), 0, sy + 0.36, 0.02); pf(puffy(0.72, 0.5, 0.16, 0.06, 'z', 0.05), 0, sy + 0.66, -0.3).rotation.x = -0.12;
+  add(0.85, 0.12, 0.8, 0, sy + 0.24, 0, M.leather, 0.05);
   add(0.12, 0.28, 0.75, -0.42, sy + 0.45, 0, M.leather, 0.05); add(0.12, 0.28, 0.75, 0.42, sy + 0.45, 0, M.leather, 0.05);
   for (const [x, z] of [[-.36, -.32], [.36, -.32], [-.36, .32], [.36, .32]]) add(0.04, 0.22, 0.04, x, sy + 0.1, z, M.walnut, 0.015); }
 // luminária de arco
@@ -605,9 +744,16 @@ B(6.9, 6.95, FL + 1.55, FL + 1.59, -14.0, -10.0, M.ledSoft, { cast: false });
 { const R = (w, h, d, x, y, z, m, r = 0.05) => { const c = new THREE.Mesh(new RoundedBoxGeometry(w, h, d, 3, r), m); c.position.set(x, y, z); c.castShadow = true; c.receiveShadow = true; root.add(c); return c; };
   R(2.15, 0.32, 2.05, 5.8, FL + 0.18, -12.0, M.boucle, 0.04);           // base
   R(2.05, 0.24, 1.95, 5.78, FL + 0.45, -12.0, M.linen, 0.08);           // colchão
-  R(1.5, 0.08, 2.08, 5.25, FL + 0.6, -12.0, M.duvet, 0.04);             // edredom
-  R(0.5, 0.06, 2.12, 4.68, FL + 0.62, -12.0, M.throw, 0.03);            // manta nos pés
-  for (const z of [-12.5, -11.5]) { R(0.26, 0.42, 0.75, 6.55, FL + 0.8, z, M.linen, 0.1).rotation.z = 0.25; R(0.22, 0.32, 0.6, 6.32, FL + 0.74, z, M.duvet, 0.09).rotation.z = 0.18; }
+  const top = FL + 0.575;
+  drape({ x0: 4.74, x1: 6.1, zc: -12.0, width: 1.98, top, side: 0.3, foot: 0.3, wrinkle: 0.011, mat: M.duvet, seed: 2 });       // edredom
+  const fold = new THREE.Mesh(puffy(0.3, 0.07, 2.04, 0.03, 'y', 0.02), M.duvet); fold.position.set(6.12, top + 0.04, -12.0); fold.rotation.z = -0.08; fold.castShadow = true; root.add(fold); // borda virada
+  drape({ x0: 4.72, x1: 5.25, zc: -12.0, width: 2.02, top: top + 0.022, side: 0.24, foot: 0.1, wrinkle: 0.007, mat: M.throw, seed: 5 }); // manta
+  const pw = (geo, x, y, z, m, rz = 0) => { const c = new THREE.Mesh(geo, m); c.position.set(x, y, z); c.rotation.z = rz; c.castShadow = true; c.receiveShadow = true; root.add(c); return c; };
+  for (const z of [-12.48, -11.52]) {
+    pw(puffy(0.2, 0.6, 0.8, 0.06, 'x', 0.07), 6.62, top + 0.33, z, M.linen, 0.22);     // travesseiro de encosto
+    pw(puffy(0.48, 0.15, 0.72, 0.06, 'y', 0.06), 6.28, top + 0.1, z, M.linen, 0.1);     // travesseiro
+  }
+  pw(puffy(0.16, 0.36, 0.55, 0.05, 'x', 0.06), 6.18, top + 0.2, -12.0, M.cushion, 0.3); // almofada decorativa
   // criados-mudos e pendentes
   for (const z of [-13.55, -10.45]) {
     R(0.5, 0.45, 0.6, 6.7, FL + 0.38, z, M.walnut, 0.02);
@@ -696,17 +842,17 @@ for (const z of [-21.4, -23.4]) {
 // jardim dos fundos
 B(-14, 14, 0, 1.8, -34, -33.2, M.hedge);
 leafTree(-9.5, -24, 0, 3.6, 1.8, 1600); leafTree(9.8, -26, 0, 4.2, 2.0, 1800); leafTree(-6.5, -31, 0, 4.6, 2.2, 1900); leafTree(7, -31.5, 0, 3.8, 1.8, 1500);
-grasses(-7.4, -5.4, -28.8, -19.5, FL, 900, 0.7); grasses(5.4, 7.4, -28.8, -25, FL, 500, 0.7);
+grasses(-7.4, -5.4, -28.8, -19.5, FL, 1300, 0.3); grasses(5.4, 7.4, -28.8, -25, FL, 700, 0.3);
 
 /* ================= PAISAGISMO ================= */
 // jardineira de concreto em frente ao vidro, com capim e oliveira
 B(0.45, 4.35, 0, 0.55, 0.35, 1.35, M.concrete);
 B(0.55, 4.25, 0.5, 0.52, 0.45, 1.25, M.soil, { cast: false });
-grasses(0.6, 4.2, 0.5, 1.2, 0.5, 900, 0.65);
+grasses(0.6, 4.2, 0.5, 1.2, 0.5, 1300, 0.3);
 leafTree(2.8, 0.85, 0.5, 1.7, 0.9, 900);
 // árvore da esquerda e canteiro
 B(-7.2, -4.0, 0, 0.12, 0.6, 2.6, M.soil, { cast: false });
-grasses(-7.0, -4.2, 0.8, 2.4, 0.1, 700, 0.5);
+grasses(-7.0, -4.2, 0.8, 2.4, 0.1, 1000, 0.26);
 leafTree(-5.6, 1.7, 0.1, 2.7, 1.3, 1300);
 // totem de mármore com número
 B(-4.7, -3.95, 0, 1.45, 2.4, 2.85, M.trav, { tile: 0.9 });
@@ -783,8 +929,8 @@ const STOPS = [
   { pos: [-0.8, 1.65, -12.0], at: [0.6, 1.6, -12.0], d: 0.5 },
   { pos: [-0.45, 1.65, -12.0], at: [0.6, 1.6, -12.0], d: 0.4, door: 3 },
   { pos: [1.5, 1.62, -12.0], at: [4.5, 1.3, -12.2], d: 0.4 },
-  { pos: [1.6, 1.7, -9.95], at: [5.3, 0.85, -12.6], d: 0.45, cap: 2 },
-  { pos: [1.7, 1.7, -10.05], at: [5.4, 0.85, -12.7], d: 0.55, cap: 2 },
+  { pos: [1.55, 1.72, -10.45], at: [5.4, 0.8, -12.5], d: 0.45, cap: 2 },
+  { pos: [1.65, 1.72, -10.55], at: [5.5, 0.8, -12.6], d: 0.55, cap: 2 },
   { pos: [4.0, 1.65, -13.4], at: [4.0, 1.5, -17], d: 0.5 },
   { pos: [4.0, 1.65, -13.8], at: [4.0, 1.5, -17], d: 0.4, door: 4 },
   { pos: [4.0, 1.68, -16.4], at: [1.0, 1.2, -22], d: 0.4 },
@@ -866,4 +1012,4 @@ function frame() {
 }
 resize();
 frame();
-window.__house = { stops: TIMES.map(t => t / TOTAL), jump: p => { cur = p; place(p); composer.render(); } }; // usado nos testes
+window.__house = { scene, camera, bloom, gtao, M, stops: TIMES.map(t => t / TOTAL), jump: p => { cur = p; place(p); composer.render(); } }; // usado nos testes

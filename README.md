@@ -11,7 +11,7 @@ A página é o anúncio de venda de uma casa, contado como uma visita em 3D guia
 5. Porta de vidro de correr para a **varanda gourmet** com pergolado e **piscina**, de frente para o pôr do sol.
 6. Ficha técnica, planta que se desenha e agendamento de visita.
 
-A casa é modelada em código com [Three.js](https://threejs.org): texturas procedurais com relevo (carvalho, nogueira, travertino, quartzito, concreto), árvores com milhares de folhas, água com ondulação, sol baixo com sombras, oclusão ambiente (GTAO), céu de fim de tarde, luzes internas quentes e bloom. Em aparelhos lentos a qualidade é reduzida automaticamente. Rolagem suave com [Lenis](https://github.com/darkroomengineering/lenis).
+A casa é modelada em código com [Three.js](https://threejs.org): texturas procedurais com relevo (carvalho, nogueira, travertino, mármore Calacatta, bouclé, linho, couro, concreto), estofados estufados, roupa de cama drapeada, árvores com milhares de folhas, água com ondulação, sol baixo com sombras, oclusão ambiente (GTAO), céu de fim de tarde, luzes internas quentes e bloom. Em aparelhos lentos a qualidade é reduzida automaticamente. Rolagem suave com [Lenis](https://github.com/darkroomengineering/lenis).
 
 ## Stack
 
